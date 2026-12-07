@@ -36,8 +36,6 @@ C/LzFindMt.c
 C/LzFindMt.h
 C/LzFindOpt.c
 C/LzHash.h
-C/Lzma2Dec.c
-C/Lzma2Dec.h
 C/Lzma2DecMt.c
 C/Lzma2DecMt.h
 C/Lzma2Enc.c

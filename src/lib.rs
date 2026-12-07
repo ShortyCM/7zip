@@ -9,6 +9,7 @@ pub mod crc32;
 pub mod delta;
 pub mod huff_enc;
 pub mod lzma_dec;
+pub mod lzma2_dec;
 pub mod sha256;
 pub mod streams;
 pub mod sz_alloc;
