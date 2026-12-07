@@ -1,0 +1,10 @@
+# Safe Rust port
+
+Starting commit on main: d3296e39e1f1f92c7b41c0c3848e65640428d42d
+Benchmark reference: 4f767cfed6efde48a5e1a280fd7915a468824806
+
+[PORTING-REMAINING.txt](PORTING-REMAINING.txt) lists the tracked C, C++, header, assembly, Windows resource, and export definition files still to account for. The starting inventory has 1081 entries. Translations and superseded implementations are recorded below with the paths they replace. Shared headers remain listed until their declarations and dependent behavior have been accounted for.
+
+## Translation log
+
+- `C/Xxh64.c` and `C/Xxh64.h` → `src/xxh64.rs`. Reviewed seed-zero initialization, all four lanes, modulo-2^64 arithmetic, little-endian loads, buffered updates, tail processing, and avalanche directly against the original. The x86 inline assembly implements the same lane round with split 32-bit operations. The Rust lane round also covers the C aligned and unaligned paths. Both the block-state and buffered streaming interfaces are available. The callers in `C/ZstdDec.c` and `CPP/Common/Xxh64Reg.cpp` remain on the inventory.

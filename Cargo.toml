@@ -1,0 +1,5 @@
+[package]
+name = "seven-zip"
+version = "26.6.0"
+edition = "2021"
+publish = false
