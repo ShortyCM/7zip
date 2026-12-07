@@ -51,8 +51,6 @@ C/Delta.c
 C/Delta.h
 C/DllSecur.c
 C/DllSecur.h
-C/HuffEnc.c
-C/HuffEnc.h
 C/LzFind.c
 C/LzFind.h
 C/LzFindMt.c
