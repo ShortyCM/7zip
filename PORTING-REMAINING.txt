@@ -905,7 +905,6 @@ CPP/7zip/UI/GUI/resource2.rc
 CPP/7zip/UI/GUI/resource3.h
 CPP/7zip/UI/GUI/resource3.rc
 CPP/Common/AutoPtr.h
-CPP/Common/CRC.cpp
 CPP/Common/C_FileIO.cpp
 CPP/Common/C_FileIO.h
 CPP/Common/CksumReg.cpp
