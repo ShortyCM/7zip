@@ -2,6 +2,7 @@
 
 pub mod arm_crc32;
 pub mod arm_sha256;
+pub mod bra;
 pub mod bra86;
 pub mod bwt_sort;
 pub mod crc32;

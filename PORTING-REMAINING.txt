@@ -28,8 +28,6 @@ C/Bcj2.h
 C/Bcj2Enc.c
 C/Blake2.h
 C/Blake2s.c
-C/Bra.c
-C/Bra.h
 C/Compiler.h
 C/CpuArch.c
 C/CpuArch.h
