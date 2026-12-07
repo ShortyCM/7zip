@@ -35,8 +35,6 @@ C/BraIA64.c
 C/Compiler.h
 C/CpuArch.c
 C/CpuArch.h
-C/Delta.c
-C/Delta.h
 C/DllSecur.c
 C/DllSecur.h
 C/LzFind.c
