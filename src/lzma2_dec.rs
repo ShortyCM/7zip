@@ -61,6 +61,22 @@ fn old_properties(prop: u8) -> Option<[u8; PROPS_SIZE]> {
 }
 
 impl<D> Decoder2<D> {
+    pub(crate) fn replace_dictionary<E>(self, dictionary: E) -> (Decoder2<E>, D) {
+        let (decoder, previous) = self.decoder.replace_dictionary(dictionary);
+        (
+            Decoder2 {
+                state: self.state,
+                control: self.control,
+                need_init_level: self.need_init_level,
+                extra_mode: self.extra_mode,
+                pack_size: self.pack_size,
+                unpack_size: self.unpack_size,
+                decoder,
+            },
+            previous,
+        )
+    }
+
     pub fn with_dictionary(dictionary: D) -> Self {
         Self {
             state: State::Control,

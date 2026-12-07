@@ -613,6 +613,23 @@ impl<D: AsRef<[u8]>> Decoder<D> {
 }
 
 impl<D> Decoder<D> {
+    pub(crate) fn replace_dictionary<E>(self, dictionary: E) -> (Decoder<E>, D) {
+        (
+            Decoder {
+                props: self.props,
+                dictionary,
+                dic_pos: self.dic_pos,
+                processed_pos: self.processed_pos,
+                check_dic_size: self.check_dic_size,
+                probs: self.probs,
+                state: self.state,
+                temp_buf: self.temp_buf,
+                temp_size: self.temp_size,
+            },
+            self.dictionary,
+        )
+    }
+
     pub fn with_dictionary(dictionary: D) -> Self {
         Self {
             props: Properties::default(),
