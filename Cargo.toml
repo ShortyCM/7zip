@@ -3,3 +3,7 @@ name = "seven-zip"
 version = "26.6.0"
 edition = "2021"
 publish = false
+
+[features]
+bwt-external-flags = []
+bwt-heap-sort = []

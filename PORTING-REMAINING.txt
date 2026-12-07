@@ -42,8 +42,6 @@ C/Bra.c
 C/Bra.h
 C/Bra86.c
 C/BraIA64.c
-C/BwtSort.c
-C/BwtSort.h
 C/Compiler.h
 C/CpuArch.c
 C/CpuArch.h
