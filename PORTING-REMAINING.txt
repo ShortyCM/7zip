@@ -978,7 +978,6 @@ CPP/Common/UTFConvert.h
 CPP/Common/Wildcard.cpp
 CPP/Common/Wildcard.h
 CPP/Common/Xxh64Reg.cpp
-CPP/Common/XzCrc64Init.cpp
 CPP/Common/XzCrc64Reg.cpp
 CPP/Windows/COM.cpp
 CPP/Windows/COM.h
