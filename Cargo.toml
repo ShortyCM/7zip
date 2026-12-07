@@ -8,3 +8,4 @@ publish = false
 bwt-external-flags = []
 bwt-heap-sort = []
 sz-alloc-debug = []
+extract-only = []
