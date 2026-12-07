@@ -48,8 +48,6 @@ C/Lzma2Enc.h
 C/Lzma86.h
 C/Lzma86Dec.c
 C/Lzma86Enc.c
-C/LzmaDec.c
-C/LzmaDec.h
 C/LzmaEnc.c
 C/LzmaEnc.h
 C/LzmaLib.c
