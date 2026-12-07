@@ -7,8 +7,6 @@ Asm/x86/LzmaDecOpt.asm
 Asm/x86/Sha1Opt.asm
 Asm/x86/Sort.asm
 C/7z.h
-C/7zAlloc.c
-C/7zAlloc.h
 C/7zArcIn.c
 C/7zBuf.c
 C/7zBuf.h

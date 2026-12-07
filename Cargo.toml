@@ -7,3 +7,4 @@ publish = false
 [features]
 bwt-external-flags = []
 bwt-heap-sort = []
+sz-alloc-debug = []
