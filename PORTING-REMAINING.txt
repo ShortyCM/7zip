@@ -50,7 +50,6 @@ C/Md5.c
 C/Md5.h
 C/MtCoder.c
 C/MtCoder.h
-C/MtDec.c
 C/MtDec.h
 C/Ppmd.h
 C/Ppmd7.c

@@ -1755,7 +1755,7 @@ impl<A: SzAllocator + Sync, M: SzAllocator + Sync> Callbacks<A> for ThreadCallba
     fn write(
         &self,
         coder: &mut Self::Coder,
-        context: &mut WriteContext<'_, A>,
+        context: &mut WriteContext<'_, '_, '_, A>,
         coder_index: usize,
         need_write: bool,
         src: Option<&[u8]>,
@@ -2053,7 +2053,7 @@ impl ThreadDecoder {
     fn write<A: SzAllocator>(
         &mut self,
         owner: &mut StreamDecoder,
-        mt: &mut WriteContext<'_, A>,
+        mt: &mut WriteContext<'_, '_, '_, A>,
         coder_index: usize,
         need_write: bool,
         src: Option<&[u8]>,
@@ -2153,12 +2153,11 @@ impl ThreadDecoder {
         }
 
         xz_trace!("Write MTDEC_PARSE_END", mt.in_processed);
-        mt.progress_in_size = mt.in_processed;
+        mt.set_progress_in_size(mt.in_processed);
         let dec = &mut owner.decoder;
-        let source_size = src.map_or(mt.cross_end - mt.cross_start, <[u8]>::len);
-        xz_trace!("PostSingle", source_size);
-        #[cfg(not(feature = "xz-dec-debug-info"))]
-        let _ = source_size;
+        let mut read = mt.read_state();
+        let read = &mut *read;
+        xz_trace!("PostSingle", src.map_or(read.cross_end - read.cross_start, <[u8]>::len));
         dec.decode_to_stream_signature = true;
         owner.main_decoder_was_called = true;
         if self.parsing_truncated {
@@ -2168,7 +2167,7 @@ impl ThreadDecoder {
 
         let available = match src {
             Some(data) => data,
-            None => &mt.cross_buffer[mt.cross_start..mt.cross_end],
+            None => &read.cross_buffer[read.cross_start..read.cross_end],
         };
         let mut consumed = available.len();
         let mut produced = 0;
@@ -2177,17 +2176,17 @@ impl ThreadDecoder {
             &mut produced,
             available,
             &mut consumed,
-            mt.read_was_finished,
+            read.read_was_finished,
             FinishMode::End,
             &mut owner.status,
             alloc,
         );
         let remaining = available.len() - consumed;
         if src.is_none() {
-            mt.cross_start += consumed;
+            read.cross_start += consumed;
         }
         mt.in_processed = mt.in_processed.wrapping_add(consumed as u64);
-        mt.progress_in_size = mt.in_processed;
+        mt.set_progress_in_size(mt.in_processed);
         if owner.code_res != SZ_OK {
             return SZ_OK;
         }
@@ -2196,37 +2195,37 @@ impl ThreadDecoder {
             owner.at_block_header_parse = false;
             owner.at_block_header_write = false;
             if let Some(data) = src {
-                if !mt.ensure_cross_buffer() {
+                if !mt.ensure_cross_buffer(read) {
                     return SZ_ERROR_MEM;
                 }
-                mt.cross_buffer[..remaining].copy_from_slice(&data[consumed..]);
-                mt.cross_start = 0;
-                mt.cross_end = remaining;
+                read.cross_buffer[..remaining].copy_from_slice(&data[consumed..]);
+                read.cross_start = 0;
+                read.cross_end = remaining;
             }
-            xz_trace!("XZ_STATE_STREAM_HEADER crossEnd = ", mt.cross_end);
+            xz_trace!("XZ_STATE_STREAM_HEADER crossEnd = ", read.cross_end);
             return SZ_OK;
         }
         if owner.status != Status::NeedsMoreInput || remaining != 0 {
             return SZ_ERROR_FAIL;
         }
-        if mt.read_was_finished {
+        if read.read_was_finished {
             return SZ_OK;
         }
 
         let mut previous = mt.in_processed;
-        if !mt.ensure_cross_buffer() {
+        if !mt.ensure_cross_buffer(read) {
             return SZ_ERROR_MEM;
         }
         let mut in_pos = 0;
         let mut in_limit = 0;
         loop {
-            if in_pos == in_limit && !mt.read_was_finished {
+            if in_pos == in_limit && !read.read_was_finished {
                 in_pos = 0;
-                in_limit = mt.in_buffer_size;
-                mt.read_res = mt.input.read(&mut mt.cross_buffer[..in_limit], &mut in_limit);
-                mt.read_processed = mt.read_processed.wrapping_add(in_limit as u64);
-                if in_limit == 0 || mt.read_res != SZ_OK {
-                    mt.read_was_finished = true;
+                in_limit = read.in_buffer_size;
+                read.read_res = read.input.read(&mut read.cross_buffer[..in_limit], &mut in_limit);
+                read.read_processed = read.read_processed.wrapping_add(in_limit as u64);
+                if in_limit == 0 || read.read_res != SZ_OK {
+                    read.read_was_finished = true;
                 }
             }
             let mut consumed = in_limit - in_pos;
@@ -2234,7 +2233,7 @@ impl ThreadDecoder {
             owner.code_res = dec.code(
                 &mut [],
                 &mut produced,
-                &mt.cross_buffer[in_pos..in_limit],
+                &read.cross_buffer[in_pos..in_limit],
                 &mut consumed,
                 in_pos == in_limit,
                 FinishMode::End,
@@ -2243,14 +2242,14 @@ impl ThreadDecoder {
             );
             in_pos += consumed;
             mt.in_processed = mt.in_processed.wrapping_add(consumed as u64);
-            mt.progress_in_size = mt.in_processed;
+            mt.set_progress_in_size(mt.in_processed);
             if owner.code_res != SZ_OK {
                 return SZ_OK;
             }
             if dec.state == XzState::StreamHeader {
                 *need_continue = true;
-                mt.cross_start = in_pos;
-                mt.cross_end = in_limit;
+                read.cross_start = in_pos;
+                read.cross_end = in_limit;
                 owner.at_block_header_parse = false;
                 owner.at_block_header_write = false;
                 return SZ_OK;
@@ -2265,7 +2264,7 @@ impl ThreadDecoder {
                 }
                 previous = mt.in_processed;
             }
-            if mt.read_was_finished {
+            if read.read_was_finished {
                 return SZ_OK;
             }
         }
