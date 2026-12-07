@@ -12,3 +12,4 @@ pub mod sz_types;
 pub mod xxh64;
 pub mod xz;
 pub mod xz_crc64;
+pub mod xz_in;

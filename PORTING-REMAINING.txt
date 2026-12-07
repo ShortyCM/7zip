@@ -120,7 +120,6 @@ C/Xz.h
 C/XzDec.c
 C/XzEnc.c
 C/XzEnc.h
-C/XzIn.c
 C/ZstdDec.c
 C/ZstdDec.h
 CPP/7zip/Archive/7z/7zCompressionMode.cpp

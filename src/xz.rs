@@ -1,6 +1,6 @@
 // XZ stream helpers, by Igor Pavlov. Public domain.
 
-use crate::{crc32, sha256::Sha256, xz_crc64};
+use crate::{crc32, sha256::Sha256, sz_alloc::SzAllocator, xz_crc64};
 
 pub const SIGNATURE: [u8; 6] = [0xfd, b'7', b'z', b'X', b'Z', 0];
 pub const FOOTER_SIGNATURE: [u8; 2] = *b"YZ";
@@ -50,6 +50,51 @@ pub fn write_var_int(buf: &mut [u8], mut value: u64) -> usize {
     i
 }
 
+pub const BLOCK_HEADER_SIZE_MAX: usize = 1024;
+pub const NUM_FILTERS_MAX: usize = 4;
+pub const FILTER_PROPS_SIZE_MAX: usize = 20;
+pub const SIZE_OVERFLOW: u64 = u64::MAX;
+
+const BF_NUM_FILTERS_MASK: u8 = 3;
+const BF_PACK_SIZE: u8 = 1 << 6;
+const BF_UNPACK_SIZE: u8 = 1 << 7;
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct Filter {
+    pub id: u64,
+    pub props_size: u32,
+    pub props: [u8; FILTER_PROPS_SIZE_MAX],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct Block {
+    pub pack_size: u64,
+    pub unpack_size: u64,
+    pub flags: u8,
+    pub filters: [Filter; NUM_FILTERS_MAX],
+}
+
+impl Block {
+    pub const fn num_filters(&self) -> usize {
+        (self.flags & BF_NUM_FILTERS_MASK) as usize + 1
+    }
+
+    pub const fn has_pack_size(&self) -> bool {
+        self.flags & BF_PACK_SIZE != 0
+    }
+
+    pub const fn has_unpack_size(&self) -> bool {
+        self.flags & BF_UNPACK_SIZE != 0
+    }
+
+    pub const fn has_unsupported_flags(&self) -> bool {
+        self.flags & !(BF_NUM_FILTERS_MASK | BF_PACK_SIZE | BF_UNPACK_SIZE) != 0
+    }
+}
+
+#[repr(C)]
 #[derive(Clone, Copy)]
 pub struct BlockSizes {
     pub unpack_size: u64,
@@ -71,8 +116,10 @@ impl Stream {
         }
     }
 
-    pub fn free(&mut self) {
-        self.blocks = Vec::new();
+    pub fn free(&mut self, alloc: &impl SzAllocator) {
+        let blocks = std::mem::take(&mut self.blocks);
+        let allocated = blocks.capacity() != 0;
+        alloc.free(allocated.then_some(blocks));
     }
 }
 
