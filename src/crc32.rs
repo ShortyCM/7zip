@@ -49,7 +49,7 @@ pub fn update_byte(value: u32, byte: u8) -> u32 {
 }
 
 #[inline]
-fn tail32(mut value: u32, bytes: &[u8], table: &[u32; 256]) -> u32 {
+pub(crate) fn tail32(mut value: u32, bytes: &[u8], table: &[u32; 256]) -> u32 {
     for &byte in bytes {
         value = (value >> 8) ^ table[(value as u8 ^ byte) as usize];
     }
@@ -57,7 +57,7 @@ fn tail32(mut value: u32, bytes: &[u8], table: &[u32; 256]) -> u32 {
 }
 
 #[inline(always)]
-fn fold32<const BASE: usize>(word: u32, table: &[[u32; 256]; 12]) -> u32 {
+pub(crate) fn fold32<const BASE: usize>(word: u32, table: &[[u32; 256]; 12]) -> u32 {
     let [a, b, c, d] = word.to_le_bytes().map(usize::from);
     let low = table[BASE + 3][a] ^ table[BASE + 2][b];
     let high = table[BASE + 1][c] ^ table[BASE][d];
@@ -124,7 +124,7 @@ pub fn crc32(crc: u32, input: &[u8]) -> u32 {
 pub type UpdateFunc = fn(u32, &[u8]) -> u32;
 
 // The original build definition controls the accepted software selector.
-// All of those selectors use the same benchmark replacement.
+// The ARM four-table build selects its original two-word pipeline.
 const SOFTWARE_SELECTOR: u32 = match option_env!("Z7_CRC_NUM_TABLES") {
     Some(value) => match value.as_bytes() {
         b"1" => 1,
@@ -146,6 +146,11 @@ const FORCE_ARM_CRC: bool = cfg!(all(
 ));
 
 pub fn get_update_func(algo: u32) -> Option<UpdateFunc> {
+    #[cfg(all(target_arch = "arm", target_endian = "little"))]
+    if !FORCE_ARM_CRC && SOFTWARE_SELECTOR == 4 && (algo == 0 || algo == 4) {
+        return Some(crate::arm_crc32::update_t4);
+    }
+
     if algo == 0 || (!FORCE_ARM_CRC && algo == SOFTWARE_SELECTOR) {
         return Some(crc32);
     }

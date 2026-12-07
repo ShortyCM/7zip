@@ -1,4 +1,3 @@
-Asm/arm/7zCrcOpt.asm
 Asm/arm64/7zAsm.S
 Asm/arm64/LzmaDecOpt.S
 Asm/x86/7zAsm.asm
