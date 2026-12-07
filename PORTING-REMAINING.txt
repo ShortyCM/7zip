@@ -1,4 +1,3 @@
-Asm/arm64/7zAsm.S
 Asm/x86/7zAsm.asm
 Asm/x86/AesOpt.asm
 Asm/x86/LzFindOpt.asm
