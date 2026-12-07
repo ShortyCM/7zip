@@ -119,7 +119,6 @@ C/Util/SfxSetup/Precomp.c
 C/Util/SfxSetup/Precomp.h
 C/Util/SfxSetup/SfxSetup.c
 C/Util/SfxSetup/resource.rc
-C/Xz.c
 C/Xz.h
 C/XzDec.c
 C/XzEnc.c
