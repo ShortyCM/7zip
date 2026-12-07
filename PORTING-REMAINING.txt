@@ -5,7 +5,6 @@ Asm/x86/AesOpt.asm
 Asm/x86/LzFindOpt.asm
 Asm/x86/LzmaDecOpt.asm
 Asm/x86/Sha1Opt.asm
-Asm/x86/Sha256Opt.asm
 Asm/x86/Sort.asm
 C/7z.h
 C/7zAlloc.c
