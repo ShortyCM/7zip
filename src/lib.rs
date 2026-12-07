@@ -6,6 +6,8 @@ pub mod bwt_sort;
 pub mod crc32;
 pub mod huff_enc;
 pub mod sha256;
+pub mod streams;
+pub mod sz_types;
 pub mod xxh64;
 pub mod xz;
 pub mod xz_crc64;

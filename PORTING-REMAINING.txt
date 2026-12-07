@@ -16,7 +16,6 @@ C/7zBuf2.c
 C/7zDec.c
 C/7zFile.c
 C/7zFile.h
-C/7zStream.c
 C/7zTypes.h
 C/7zVersion.h
 C/7zVersion.rc
