@@ -120,7 +120,15 @@ impl Sha256 {
     }
 }
 
-#[cfg(not(all(target_arch = "x86_64", target_feature = "sha", target_feature = "ssse3")))]
+#[cfg(not(any(
+    all(target_arch = "x86_64", target_feature = "sha", target_feature = "ssse3"),
+    all(
+        target_arch = "aarch64",
+        target_endian = "little",
+        target_feature = "neon",
+        target_feature = "sha2",
+    ),
+)))]
 #[inline]
 fn round(state: &mut [u32; 8], constant: u32, word: u32) {
     let [a, b, c, d, e, f, g, h] = *state;
@@ -137,7 +145,15 @@ fn round(state: &mut [u32; 8], constant: u32, word: u32) {
     *state = [t1.wrapping_add(t2), a, b, c, d.wrapping_add(t1), e, f, g];
 }
 
-#[cfg(not(all(target_arch = "x86_64", target_feature = "sha", target_feature = "ssse3")))]
+#[cfg(not(any(
+    all(target_arch = "x86_64", target_feature = "sha", target_feature = "ssse3"),
+    all(
+        target_arch = "aarch64",
+        target_endian = "little",
+        target_feature = "neon",
+        target_feature = "sha2",
+    ),
+)))]
 #[inline(never)]
 fn sha256(state: &mut [u32; 8], blocks: &[[u8; BLOCK_SIZE]]) {
     for block in blocks {
@@ -283,3 +299,11 @@ mod sha_ni {
 
 #[cfg(all(target_arch = "x86_64", target_feature = "sha", target_feature = "ssse3"))]
 use sha_ni::sha256;
+
+#[cfg(all(
+    target_arch = "aarch64",
+    target_endian = "little",
+    target_feature = "neon",
+    target_feature = "sha2",
+))]
+use crate::arm_sha256::sha256;

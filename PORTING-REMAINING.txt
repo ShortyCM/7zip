@@ -84,7 +84,6 @@ C/RotateDefs.h
 C/Sha1.c
 C/Sha1.h
 C/Sha1Opt.c
-C/Sha256Opt.c
 C/Sha3.c
 C/Sha3.h
 C/Sha512.c
