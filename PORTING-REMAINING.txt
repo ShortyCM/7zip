@@ -131,8 +131,6 @@ C/Util/SfxSetup/SfxSetup.c
 C/Util/SfxSetup/resource.rc
 C/Xz.c
 C/Xz.h
-C/XzCrc64.c
-C/XzCrc64.h
 C/XzCrc64Opt.c
 C/XzDec.c
 C/XzEnc.c
