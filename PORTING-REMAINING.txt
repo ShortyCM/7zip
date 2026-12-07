@@ -16,8 +16,6 @@ C/7zArcIn.c
 C/7zBuf.c
 C/7zBuf.h
 C/7zBuf2.c
-C/7zCrc.c
-C/7zCrc.h
 C/7zCrcOpt.c
 C/7zDec.c
 C/7zFile.c
