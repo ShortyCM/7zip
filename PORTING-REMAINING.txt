@@ -1,7 +1,6 @@
 Asm/arm64/7zAsm.S
 Asm/arm64/LzmaDecOpt.S
 Asm/x86/7zAsm.asm
-Asm/x86/7zCrcOpt.asm
 Asm/x86/AesOpt.asm
 Asm/x86/LzFindOpt.asm
 Asm/x86/LzmaDecOpt.asm
